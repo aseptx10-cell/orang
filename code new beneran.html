@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Toko jual bahan makan</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+    margin:0;
+    font-family: Arial;
+    background-image: url(download\ \(1\).webp);
+    background-size: cover;
+    background-position: center;
+}
+
+/* LOGIN */
+.login{
+    background-image: url(back1.avif);
+    background-position: center;
+    display:flex;
+    height:100vh;
+    justify-content:center;
+    align-items:center;
+}
+
+.login-box{
+    background-image: url(back2.webp);
+    background-position: center;
+    padding:30px;
+    border-radius:20px;
+    width:300px;
+    box-shadow:0 5px 20px rgba(0,0,0,0.1);
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:10px 0;
+    border-radius:10px;
+    border:1px solid #000000;
+}
+
+button{
+    padding:10px;
+    width:100%;
+    border:none;
+    border-radius:10px;
+    background:#88f8f0;
+    color:rgb(0, 0, 0);
+    font-weight:bold;
+    cursor:pointer;
+}
+
+/* APP */
+.app{
+    display:none;
+    background-image: url(download\ \(1\).webp);
+    background-size: cover;
+    background-position: center;
+}
+
+/* HEADER */
+.header{
+    background-image: url(bb1.avif);
+    background-position-x: center;
+    color:rgb(0, 0, 0);
+    padding:20px;
+    border-bottom-left-radius:20px;
+    border-bottom-right-radius:20px;
+}
+
+/* MENU */
+.menu{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(150px,1fr));
+    gap:15px;
+    padding:15px;
+}
+
+/* CARD */
+.card{
+    background:rgb(208, 232, 232);
+    border-radius:15px;
+    overflow:hidden;
+    box-shadow:0 4px 10px rgb(101, 97, 97);
+    text-align:center;
+}
+
+.card img{
+    width:100%;
+    height:120px;
+    object-fit:cover;
+}
+
+.card h4{
+    margin:10px 0 5px;
+}
+
+.card p{
+    margin:0;
+    color:gray;
+}
+
+/* CART */
+.cart{
+    position:fixed;
+    bottom:0;
+    left:0;
+    right:0;
+    background:rgb(228, 254, 224);
+    padding:15px;
+    box-shadow:0 -3px 10px rgba(0,0,0,0.1);
+    text-align:center;
+}
+
+.card:hover{
+    transform: translateY(-12px) scale(1.03);
+
+    background: linear-gradient(
+        135deg,
+        #fa0303,
+        #f69802,
+        #c9eb04,
+        #26ef03,
+        #02b2f7,
+        #3305ea,
+        #b803ea,
+        #ef039c,
+        #f30303
+    );
+
+    box-shadow:
+        0 0 15px #fa0101,
+        0 0 30px #018cfe,
+        0 0 45px #f40404;
+
+    animation: glow 1s infinite alternate;
+}
+
+/* ANIMASI WARNA */
+@keyframes glow{
+    from{
+        filter: hue-rotate(0deg);
+    }
+
+    to{
+        filter: hue-rotate(20deg);
+    }
+}
+
+/* RECEIPT */
+.receipt{
+    display:none;
+    padding:20px;
+    text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginPage">
+    <div class="login-box">
+        <h2> gallery hewan</h2>
+        <input type="text" id="id" placeholder="ID">
+        <input type="password" id="password" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <p id="info"></p>
+    </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="appPage">
+
+    <div class="header">
+        <h2>Store makanan<h2>
+    </div>
+
+    <div class="menu" id="menuList"></div>
+
+    <div class="cart">
+        <b>Total: Rp <span id="total">0</span></b>
+        <br><br>
+        <button onclick="checkout()">Beli Sekarang</button>
+    </div>
+
+</div>
+
+<!-- STRUK -->
+<div class="receipt" id="receipt">
+    <h2>🧾 Struk Pembelian</h2>
+    <p id="waktu"></p>
+    <p id="detail"></p>
+    <h3>Total Bayar: Rp <span id="totalBayar"></span></h3>
+    <button onclick="resetApp()">Kembali</button>
+</div>
+
+<script>
+
+let foods = [
+    {name:"Kuda", price:15000000, img:"Kuda.jpg"},
+    {name:"Sapi", price:10000000, img:"Sapi.jpg"},
+    {name:"Ayam", price:5000000, img:"Ayam.jfif"},
+    {name:"Domba", price:5000000, img:"Domba.jfif"},
+    {name:"Kambing", price:6000000, img:"Kambing.jfif"},
+    {name:"Lele", price:150000, img:"Lele.jfif"},
+    {name:"Ulat sagu", price:50000, img:"Sagu.jfif"},
+];
+
+let cart = [];
+let total = 0;
+
+// LOGIN
+function login(){
+    let id = document.getElementById("id").value;
+    let pass = document.getElementById("password").value;
+
+    if(id=="p" && pass=="1"){
+        document.getElementById("loginPage").style.display="none";
+        document.getElementById("appPage").style.display="block";
+        loadMenu();
+    } else {
+        document.getElementById("info").innerHTML="Login salah!";
+    }
+}
+
+// LOAD MENU
+function loadMenu(){
+    let menu = document.getElementById("menuList");
+    menu.innerHTML = "";
+
+    foods.forEach(food=>{
+        let div = document.createElement("div");
+        div.className="card";
+
+        div.innerHTML = `
+            <img src="${food.img}">
+            <h4>${food.name}</h4>
+            <p>Rp ${food.price}</p>
+            <button onclick="buy('${food.name}', ${food.price})">+ Keranjang</button>
+        `;
+
+        menu.appendChild(div);
+    });
+}
+
+// TAMBAH KE CART
+function buy(nama, harga){
+    cart.push({nama, harga});
+    total += harga;
+    document.getElementById("total").innerText = total;
+}
+
+// CHECKOUT
+function checkout(){
+
+    if(cart.length == 0){
+        alert("Keranjang kosong!");
+        return;
+    }
+
+    let now = new Date();
+    let hari = now.toLocaleDateString();
+    let jam = now.toLocaleTimeString();
+
+    let detailText = "";
+    cart.forEach(item=>{
+        detailText += item.nama + " - Rp " + item.harga + "<br>";
+    });
+
+    document.getElementById("appPage").style.display = "none";
+    document.getElementById("receipt").style.display = "block";
+
+    document.getElementById("waktu").innerHTML = "Tanggal: " + hari + "<br>Jam: " + jam;
+    document.getElementById("detail").innerHTML = detailText;
+    document.getElementById("totalBayar").innerText = total;
+}
+
+// RESET
+function resetApp(){
+    cart = [];
+    total = 0;
+    document.getElementById("total").innerText = 0;
+
+    document.getElementById("receipt").style.display = "none";
+    document.getElementById("appPage").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
